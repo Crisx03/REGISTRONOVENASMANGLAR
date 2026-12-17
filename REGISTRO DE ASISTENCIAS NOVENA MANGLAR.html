@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistencia Novena de Navidad</title>
+<style>
+:root{color-scheme:light dark;--bg:#edf1ee;--card:#fff;--ink:#1c2b24;--muted:#5c6b63;--btn:#1d4733;--acc:#1d4733;--vela:#f2c14e;--baya:#9c2b32;--line:#cfd9d3;--field:#f7f9f8}
+@media (prefers-color-scheme:dark){:root{--bg:#121a16;--card:#1b2721;--ink:#eaf1ec;--muted:#a3b3aa;--btn:#2f7a55;--acc:#6fcf97;--baya:#b8434a;--line:#304339;--field:#141d18}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#1d4733;color:#fff;padding:22px 16px 18px;border-bottom:5px solid var(--vela)}
+header div{max-width:560px;margin:0 auto}
+h1,h2,.total{font-family:Georgia,"Times New Roman",serif}
+h1{margin:0;font-size:1.55rem;line-height:1.2}
+header p{margin:4px 0 0;opacity:.85}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+h2{font-size:1.3rem;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.muted{color:var(--muted);margin:0 0 14px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input,select{width:100%;padding:12px;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;font-weight:600;width:100%;margin-top:18px;padding:14px;border:0;border-radius:10px;background:var(--btn);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--acc);border:2px solid var(--acc);margin-top:0}
+button.op{text-align:left;margin:0 0 12px;padding:16px}
+button.op b{display:block;font-size:1.1rem}
+button.op span{font-weight:400;opacity:.9}
+button.baya{background:var(--baya)}
+button.pdf{background:#34495e;margin-bottom:0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--vela);outline-offset:2px}
+.msg{padding:12px 14px;border-radius:10px;margin:10px 0 16px;font-weight:600}
+.ok{background:#e0f2e6;color:#14532d}
+.warn{background:#fff1cc;color:#5f4400}
+.err{background:#fde6e6;color:#7f1d1d}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0}
+dt{color:var(--muted)}
+dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+ul.dias{list-style:none;margin:10px 0 0;padding:0}
+ul.dias li{padding:10px 0;border-top:1px solid var(--line);display:flex;gap:10px}
+ul.dias li::before{content:"✓";color:var(--acc);font-weight:700}
+ul.dias li.hoy{font-weight:700}
+.totalbox{border-left:6px solid var(--vela)}
+.total{font-size:1.6rem;margin:0}
+.hide{display:none!important}
+
+/* Estilos exclusivos para exportación a PDF / impresión */
+.print-only{display:none}
+@page{size:landscape;margin:12mm}
+@media print{
+  body{background:#fff!important;color:#000!important;font-size:10pt}
+  header,main{display:none!important}
+  .print-only{display:block!important}
+  .pdf-header{border-bottom:3px solid #1d4733;padding-bottom:8px;margin-bottom:14px}
+  .pdf-header h1{color:#1d4733;font-size:18pt;margin:0}
+  .pdf-meta{font-size:9.5pt;color:#444;margin:4px 0 0}
+  table.pdf-table{width:100%;border-collapse:collapse;font-size:9pt}
+  table.pdf-table thead{display:table-header-group}
+  table.pdf-table tr{break-inside:avoid;page-break-inside:avoid}
+  table.pdf-table th,table.pdf-table td{border:1px solid #999;padding:6px 8px;text-align:left;vertical-align:top}
+  table.pdf-table th{background:#1d4733!important;color:#fff!important;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table.pdf-table tbody tr:nth-child(even) td{background:#f4f7f5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pdf-center{text-align:center!important}
+}
+</style>
+</head>
+<body>
+<header><div><h1>Novena de Navidad</h1><p>Registro de asistencia de los niños</p></div></header>
+<main>
+
+<section id="inicio">
+  <div class="card">
+    <h2>¿Qué quieres hacer?</h2>
+    <p class="muted">Niños registrados: <b id="conteo">0</b>. Los datos se guardan en este dispositivo.</p>
+    <div id="msgInicio"></div>
+    <button class="op" onclick="ir('registro')"><b>Registrar niño</b><span>Agregar un niño nuevo al sistema</span></button>
+    <button class="op baya" onclick="ir('asistencia')"><b>Registrar asistencia</b><span>Anotar que el niño vino hoy</span></button>
+    <button class="op pdf" onclick="exportarPDF()"><b>Exportar a PDF</b><span>Descargar la tabla organizada con todos los registros</span></button>
+  </div>
+</section>
+
+<section id="registro" class="hide">
+  <div class="card">
+    <h2>Registrar niño</h2>
+    <div id="msgReg"></div>
+    <form id="formReg" autocomplete="off">
+      <label for="nombre">Nombre del niño</label>
+      <input id="nombre" name="nombre" required>
+      <div class="fila">
+        <div><label for="edad">Edad</label><input id="edad" name="edad" type="number" min="1" max="18" inputmode="numeric" required></div>
+        <div><label for="genero">Género</label>
+          <select id="genero" name="genero" required><option value="">Elegir</option><option>Femenino</option><option>Masculino</option></select></div>
+      </div>
+      <div class="fila">
+        <div><label for="torre">Torre</label><input id="torre" name="torre" required></div>
+        <div><label for="apto">Número de apto</label><input id="apto" name="apto" required></div>
+      </div>
+      <label for="responsable">Nombre del responsable</label>
+      <input id="responsable" name="responsable" required>
+      <label for="telefono">Número del responsable</label>
+      <input id="telefono" name="telefono" type="tel" inputmode="tel" required>
+      <button type="submit">Guardar registro</button>
+    </form>
+  </div>
+  <button class="sec" onclick="ir('inicio')">Ir al inicio</button>
+</section>
+
+<section id="asistencia" class="hide">
+  <div class="card">
+    <h2>Registrar asistencia</h2>
+    <div id="msgAsis"></div>
+    <form id="formAsis">
+      <label for="nombreAsis">Nombre del niño</label>
+      <input id="nombreAsis" list="lista" required>
+      <datalist id="lista"></datalist>
+      <button type="submit">Registrar asistencia de hoy</button>
+    </form>
+  </div>
+  <button class="sec" onclick="ir('inicio')">Ir al inicio</button>
+</section>
+
+<section id="resultado" class="hide"></section>
+
+</main>
+
+<!-- Sección invisible en pantalla, visible solo al exportar/imprimir a PDF -->
+<section id="reportePdf" class="print-only">
+  <div class="pdf-header">
+    <h1>Novena de Navidad — Registro de Asistencia</h1>
+    <p class="pdf-meta" id="pdfMeta"></p>
+  </div>
+  <table class="pdf-table">
+    <thead>
+      <tr>
+        <th class="pdf-center">#</th>
+        <th>Nombre del niño</th>
+        <th class="pdf-center">Edad</th>
+        <th>Género</th>
+        <th class="pdf-center">Torre</th>
+        <th class="pdf-center">Apto</th>
+        <th>Responsable</th>
+        <th>Teléfono</th>
+        <th class="pdf-center">Total días</th>
+        <th>Fechas de asistencia</th>
+      </tr>
+    </thead>
+    <tbody id="pdfBody"></tbody>
+  </table>
+</section>
+
+<script>
+const KEY = 'novena_ninos';
+let ninos = [];
+try { ninos = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { ninos = []; }
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => s.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ');
+
+function guardar() {
+  try { localStorage.setItem(KEY, JSON.stringify(ninos)); return true; } catch (e) { return false; }
+}
+function hoy() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function fechaBonita(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const t = new Date(y, m - 1, d).toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+function fechaCorta(iso) {
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+function msg(id, texto, clase) { const e = $(id); e.className = 'msg ' + clase; e.textContent = texto; }
+function limpiar(id) { const e = $(id); e.className = ''; e.textContent = ''; }
+function llenarLista() { $('lista').innerHTML = ninos.map(n => `<option value="${esc(n.nombre)}">`).join(''); }
+
+function ir(v) {
+  ['inicio', 'registro', 'asistencia', 'resultado'].forEach(s => $(s).classList.toggle('hide', s !== v));
+  if (v === 'inicio') { $('conteo').textContent = ninos.length; limpiar('msgInicio'); }
+  if (v === 'registro') { $('formReg').reset(); limpiar('msgReg'); }
+  if (v === 'asistencia') { $('formAsis').reset(); limpiar('msgAsis'); llenarLista(); }
+  window.scrollTo(0, 0);
+}
+
+function exportarPDF() {
+  if (!ninos.length) {
+    msg('msgInicio', 'No hay niños registrados todavía para exportar.', 'warn');
+    return;
+  }
+  limpiar('msgInicio');
+  const ordenados = [...ninos].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  const totalAsistencias = ordenados.reduce((acc, n) => acc + (n.asistencias ? n.asistencias.length : 0), 0);
+  const ahora = new Date().toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' });
+  $('pdfMeta').textContent = `Generado el ${ahora}  |  Total de niños: ${ordenados.length}  |  Total de asistencias registradas: ${totalAsistencias}`;
+  $('pdfBody').innerHTML = ordenados.map((n, i) => {
+    const fechas = (n.asistencias && n.asistencias.length) ? n.asistencias.map(fechaCorta).join(', ') : 'Sin asistencias';
+    const cant = n.asistencias ? n.asistencias.length : 0;
+    return `<tr>
+      <td class="pdf-center">${i + 1}</td>
+      <td>${esc(n.nombre)}</td>
+      <td class="pdf-center">${esc(n.edad)}</td>
+      <td>${esc(n.genero)}</td>
+      <td class="pdf-center">${esc(n.torre)}</td>
+      <td class="pdf-center">${esc(n.apto)}</td>
+      <td>${esc(n.responsable)}</td>
+      <td>${esc(n.telefono)}</td>
+      <td class="pdf-center">${cant}</td>
+      <td>${esc(fechas)}</td>
+    </tr>`;
+  }).join('');
+  window.print();
+}
+
+$('formReg').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const nombre = f.get('nombre').trim().replace(/\s+/g, ' ');
+  if (ninos.some(n => norm(n.nombre) === norm(nombre))) {
+    msg('msgReg', 'Ese nombre ya está registrado.', 'err');
+    window.scrollTo(0, 0);
+    return;
+  }
+  ninos.push({
+    nombre, edad: f.get('edad'), genero: f.get('genero'),
+    torre: f.get('torre').trim(), apto: f.get('apto').trim(),
+    responsable: f.get('responsable').trim(), telefono: f.get('telefono').trim(),
+    asistencias: []
+  });
+  if (!guardar()) {
+    ninos.pop();
+    msg('msgReg', 'No se pudo guardar en este navegador.', 'err');
+  } else {
+    e.target.reset();
+    msg('msgReg', nombre + ' quedó registrado. Puedes registrar otro niño o ir al inicio.', 'ok');
+  }
+  window.scrollTo(0, 0);
+});
+
+$('formAsis').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = ninos.find(x => norm(x.nombre) === norm($('nombreAsis').value));
+  if (!n) {
+    msg('msgAsis', 'No encontré a ese niño. Revisa el nombre o regístralo primero.', 'err');
+    return;
+  }
+  const h = hoy();
+  const ya = n.asistencias.includes(h);
+  if (!ya) {
+    n.asistencias.push(h);
+    n.asistencias.sort();
+    if (!guardar()) {
+      n.asistencias = n.asistencias.filter(d => d !== h);
+      msg('msgAsis', 'No se pudo guardar en este navegador.', 'err');
+      return;
+    }
+  }
+  mostrar(n, ya);
+});
+
+function mostrar(n, ya) {
+  const t = n.asistencias.length;
+  const dias = n.asistencias.map(d => `<li${d === hoy() ? ' class="hoy"' : ''}>${esc(fechaBonita(d))}</li>`).join('');
+  $('resultado').innerHTML =
+    `<div class="msg ${ya ? 'warn' : 'ok'}">${ya ? 'La asistencia de hoy ya estaba registrada.' : 'Asistencia de hoy registrada.'}</div>
+    <div class="card"><h2>Registro del niño</h2><dl>
+      <dt>Nombre</dt><dd>${esc(n.nombre)}</dd>
+      <dt>Edad</dt><dd>${esc(n.edad)} años</dd>
+      <dt>Género</dt><dd>${esc(n.genero)}</dd>
+      <dt>Torre</dt><dd>${esc(n.torre)}</dd>
+      <dt>Apto</dt><dd>${esc(n.apto)}</dd>
+      <dt>Responsable</dt><dd>${esc(n.responsable)}</dd>
+      <dt>Teléfono</dt><dd>${esc(n.telefono)}</dd>
+    </dl></div>
+    <div class="card"><h2>Días de asistencia</h2><ul class="dias">${dias}</ul></div>
+    <div class="card totalbox"><p class="total">Ha asistido ${t} ${t === 1 ? 'día' : 'días'}</p></div>
+    <button onclick="ir('inicio')">Ir al inicio</button>`;
+  ir('resultado');
+}
+
+ir('inicio');
+</script>
+</body>
+</html>
